@@ -1,0 +1,8 @@
+// MITRE ATT&CK: T1110 - Brute Force
+// Detects accounts with more than 10 failed Windows logons (Event ID 4625) in 5 minutes
+
+SecurityEvent
+| where EventID == 4625
+| summarize FailedAttempts = count(), SourceIPs = make_set(IpAddress) by TargetAccount, bin(TimeGenerated, 5m)
+| where FailedAttempts > 10
+| order by FailedAttempts desc

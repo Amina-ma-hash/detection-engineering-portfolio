@@ -1,0 +1,33 @@
+// T1547.001 - Suspicious Registry Run Key Persistence
+// Data Source: DeviceRegistryEvents (Microsoft Defender for Endpoint / Sentinel)
+
+DeviceRegistryEvents
+| where RegistryKey has_any (
+    @"\Software\Microsoft\Windows\CurrentVersion\Run",
+    @"\Software\Microsoft\Windows\CurrentVersion\RunOnce"
+)
+| where RegistryValueData has_any (
+    "powershell",
+    "cmd.exe",
+    "wscript",
+    "mshta",
+    "rundll32",
+    "regsvr32",
+    @"C:\Users\Public\",
+    @"C:\ProgramData\",
+    @"\Temp\",
+    @"AppData\Local\Temp\"
+)
+| where not (RegistryValueData has_any (
+    @"C:\Program Files\",
+    @"C:\Program Files (x86)\"
+))
+| project
+    Timestamp,
+    DeviceName,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    RegistryKey,
+    RegistryValueName,
+    RegistryValueData
+| sort by Timestamp desc

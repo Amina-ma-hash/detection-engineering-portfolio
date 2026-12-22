@@ -1,0 +1,37 @@
+title: Suspicious Registry Run Key Persistence
+id: c8d4e1f2-6a3b-4c9d-8e2a-5f1b7c3d9a04
+status: experimental
+description: Detects modifications to Windows Registry Run or RunOnce keys pointing to suspicious interpreters or executables in user-writable directories.
+author: Amina-ma-hash
+date: 2026-12-22
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains:
+            - '\Software\Microsoft\Windows\CurrentVersion\Run'
+            - '\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+    selection_suspicious:
+        Details|contains:
+            - 'powershell'
+            - 'cmd.exe'
+            - 'wscript'
+            - 'mshta'
+            - 'rundll32'
+            - 'regsvr32'
+            - 'C:\Users\Public\'
+            - 'C:\ProgramData\'
+            - '\Temp\'
+            - 'AppData\Local\Temp\'
+    filter_normal:
+        Details|contains:
+            - 'C:\Program Files\'
+            - 'C:\Program Files (x86)\'
+    condition: selection_key and selection_suspicious and not filter_normal
+falsepositives:
+    - Legitimate software installers or IT scripts that place auto-start binaries in non-standard folders
+level: medium

@@ -1,0 +1,27 @@
+// T1053.005 - Suspicious Scheduled Task Creation via schtasks.exe
+// Data Source: DeviceProcessEvents (Microsoft Defender for Endpoint / Sentinel)
+
+DeviceProcessEvents
+| where FileName =~ "schtasks.exe"
+| where ProcessCommandLine has "/create"
+| where ProcessCommandLine has_any (
+    "powershell",
+    "cmd.exe",
+    "wscript",
+    "mshta",
+    @"C:\Users\Public\",
+    @"AppData\",
+    @"C:\ProgramData\",
+    @"\Temp\"
+)
+| where not (ProcessCommandLine has_any (
+    @"C:\Program Files\",
+    @"C:\Program Files (x86)\"
+))
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    ProcessCommandLine
+| sort by Timestamp desc

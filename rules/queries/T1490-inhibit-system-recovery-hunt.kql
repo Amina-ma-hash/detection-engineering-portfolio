@@ -1,0 +1,16 @@
+// T1490 - Volume Shadow Copy or System Recovery Deletion
+// Data Source: DeviceProcessEvents (Microsoft Defender for Endpoint / Sentinel)
+
+DeviceProcessEvents
+| where (FileName =~ "vssadmin.exe" and ProcessCommandLine has_all ("delete", "shadows"))
+    or (FileName =~ "wmic.exe" and ProcessCommandLine has_all ("shadowcopy", "delete"))
+    or (FileName =~ "wbadmin.exe" and ProcessCommandLine has_all ("delete", "catalog"))
+    or (FileName =~ "bcdedit.exe" and ProcessCommandLine has_any ("recoveryenabled", "ignoreallfailures"))
+| project
+    Timestamp,
+    DeviceName,
+    AccountName,
+    InitiatingProcessFileName,
+    FileName,
+    ProcessCommandLine
+| sort by Timestamp desc

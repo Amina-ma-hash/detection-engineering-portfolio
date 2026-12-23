@@ -1,0 +1,37 @@
+title: Volume Shadow Copy or System Recovery Deletion
+id: d9e5f2a3-7b4c-4d8e-9f1a-6c2b8d4e0a05
+status: experimental
+description: Detects attempts to delete Volume Shadow Copies, backup catalogs, or disable Windows recovery using built-in utilities—a common precursor to ransomware encryption.
+author: Amina-ma-hash
+date: 2026-12-23
+tags:
+    - attack.impact
+    - attack.t1490
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_vssadmin:
+        Image|endswith: '\vssadmin.exe'
+        CommandLine|contains|all:
+            - 'delete'
+            - 'shadows'
+    selection_wmic:
+        Image|endswith: '\wmic.exe'
+        CommandLine|contains|all:
+            - 'shadowcopy'
+            - 'delete'
+    selection_wbadmin:
+        Image|endswith: '\wbadmin.exe'
+        CommandLine|contains|all:
+            - 'delete'
+            - 'catalog'
+    selection_bcdedit:
+        Image|endswith: '\bcdedit.exe'
+        CommandLine|contains:
+            - 'recoveryenabled'
+            - 'ignoreallfailures'
+    condition: selection_vssadmin or selection_wmic or selection_wbadmin or selection_bcdedit
+falsepositives:
+    - Authorized IT administrators or backup software performing scheduled disk cleanup or maintenance
+level: high

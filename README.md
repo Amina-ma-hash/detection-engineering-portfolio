@@ -1,4 +1,4 @@
-```
+
 
 ## Detection Coverage
 
@@ -18,7 +18,4 @@ Each detection package is built around three core principles:
 3. **Actionable Triage:** Pairing every detection rule with an investigation checklist, scope-checking steps, and containment guidance so analysts can respond consistently.
 
 ## Author
-GitHub: `@Amina-ma-hash`
-
-**Amna Ghaffar**  
 GitHub: `@Amina-ma-hash`

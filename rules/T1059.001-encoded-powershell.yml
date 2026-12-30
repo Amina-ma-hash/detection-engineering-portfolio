@@ -24,6 +24,8 @@ filter_main_admin:
         ParentImage|contains:
             - '\CcmExec.exe'
             - '\ansible-runner\'
+            - '\Microsoft.Management.Services.IntuneWindowsAgent.exe'
     condition: all of selection_* and not filter_main_*
-  falsepositives:
-    - Legitimate administrative scripts using Base64 encoding deployed via SCCM or automation frameworks.
+falsepositives:
+    - Legitimate administrative scripts using Base64 encoding deployed via SCCM, Intune, or automation frameworks.
+level: high
